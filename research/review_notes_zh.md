@@ -1,6 +1,6 @@
 # 实验审查记录与行动事项
 
-> 本文记录旧版压缩包的审查结果。主实验现行的 RA Pass Time 统计以[仓库说明的 §5.3](../cs323-register-allocation/README.md#53-编译成本rq2)为准，每个构建取五次读数的中位数，再取组内 20 个构建的中位数。
+> 本文记录旧版压缩包的审查结果。主实验现行的 RA Pass Time 统计以[仓库说明的 §5.3](../cs323-register-allocation/docs/metrics_and_limitations.md#43-measured-ra-pass-time-group-medians-20-seeds)为准，每个构建取五次读数的中位数，再取组内 20 个构建的中位数。
 
 **项目题目：** 寄存器压力如何影响 LLVM 的溢出行为与代码质量？  
 **审查者：** B——实验设计与方法学审查  

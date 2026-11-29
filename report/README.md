@@ -1,21 +1,48 @@
-# CS323 register-allocation report
+# 论文构建
 
-The PDF uses ACM's `acmart` 2.21 journal class in `acmsmall` format. The class sets the Libertine body type, heading typography, margins, and page dimensions. The `nonacm` class option applies ACM typesetting to the course report. The local `ACM-Reference-Format-Sequential.bst` keeps the standard reference entry formatting and numbers references in first-citation order. The course recommends up to 18 pages of text and figures plus up to four reference pages.
+`register-allocation.tex` 使用 ACM `acmart` 2.21 的 `acmsmall` 格式：
+模板设定 Libertine 正文、标题排版、页边距与页面尺寸，`nonacm` 选项保留 ACM
+排版但不加 ACM 版权页。`ACM-Reference-Format-Sequential.bst` 保持标准条目格式，
+按首次引用顺序编号。课程要求正文与图表不超过 18 页，参考文献不超过 4 页。
 
-To replace the group label on the title page, create `authors.tex` next to the main source with the three authors' `\author` and applicable `\affiliation` commands in order. Review the AI-use section for contributions from earlier project stages.
+标题页的署名来自 `authors.tex`（与本文件同目录），内容为三位作者的 `\author`
+与相应 `\affiliation`；缺失时模板回退为 `CS323 Project Team`。
 
-With Python, NumPy, Matplotlib, ReportLab, and svglib installed, run the figure generator from this directory. The course figures use the same colors and marker shapes for each allocator. The SVG conversion was verified with ReportLab 4.5.1 and svglib 1.5.1.
+## 构建
 
-    python analyze.py
+```bash
+latexmk -xelatex register-allocation.tex
+```
 
-Build the paper in a current TeX Live or MiKTeX installation containing `acmart` 2.21.
+需要 TeX Live 或 MiKTeX 中的 `acmart` 2.21。已发布的 PDF 由 Tectonic 的 XeTeX
+引擎配合 TeX Live 的 [acmart 包](https://mirrors.mit.edu/CTAN/systems/texlive/tlnet/archive/acmart.tar.xz)
+生成；若本地 Tectonic 包内的 `acmart.cls` 较旧，把当前发行版的
+`acmart.cls` 放到源码旁边再执行 `tectonic register-allocation.tex`。
 
-    latexmk -xelatex register-allocation.tex
+## 图表与数值
 
-The PDF was built with Tectonic's XeTeX engine using the unmodified class from the TeX Live [acmart package archive](https://mirrors.mit.edu/CTAN/systems/texlive/tlnet/archive/acmart.tar.xz). If the local Tectonic bundle contains an older ACM class, place the current distribution's `acmart.cls` beside the source and run `tectonic register-allocation.tex`.
+```bash
+python analyze.py     # numpy、matplotlib、reportlab、svglib
+```
 
-The script reads the three CSVs in `../cs323-register-allocation/data/exports/runs/full_20261123T175725/`. It checks the case matrix, IR hashes, pass timings, trial status, and checksums before creating `summary.json` and the seven vector PDF figures. The export stores the five raw pass times in `ra_pass_ms_samples` and their per-build median in `ra_pass_ms`. The analysis verifies that the two fields agree and uses the median of the 20 builds in each allocator, workload, and pressure group. The summary records the CSV hashes, timing and bootstrap settings, per-group estimates, verification coverage, and trial-level times for the cases featured in Figure 7. The figures embed [Source Sans 3 v3.052](https://github.com/adobe-fonts/source-sans/releases/tag/3.052R), with the fonts and their license stored in `assets/source-sans/`. The live-range schematic in `figures/liveness.svg` uses DejaVu Sans Mono for code and variable names. The compile export indexes the original MIR and assembly on the experiment machine. Figure regeneration uses the CSV exports.
+脚本读取 `../cs323-register-allocation/data/exports/runs/full_20261123T175725/`
+下的三个 CSV，先校验用例矩阵、IR 哈希、pass 计时、trial 状态与 checksum，
+再写出 `summary.json` 与 `figures/` 下的矢量图。分配耗时的口径是：每个构建取
+`ra_pass_ms_samples` 五个读数（不齐时取可用读数）的中位数，写入
+`ra_pass_ms`，再由 20 个构建的中位数比较分配器；脚本会核对两个字段一致。
+`summary.json` 记录 CSV 的 SHA-256、计时与 bootstrap 设置、逐组估计、
+验证覆盖率，以及图示用例的 trial 级耗时。
 
-The preparation workflow used scientific writing and visualization guidance from Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, and Aubrey M. Brueckner (2026), [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).
+`figures/` 中的图使用 Source Sans 3 v3.052，字体与许可在
+`assets/source-sans/`；`figures/liveness.svg` 的示意图使用 DejaVu Sans Mono
+绘制代码与变量名。重生成图表只依赖 CSV 导出，不依赖原始 MIR。
 
-The [ACM template instructions](https://www.acm.org/publications/authors/submissions) were checked on 2026-11-26 and returned HTTP 403 in the browsing environment. The [class documentation](https://ctan.math.illinois.edu/macros/latex/contrib/acmart/acmart.pdf) and [ACM's published journal-template guidance](https://cscw.acm.org/2026/papers.html) support the `acmsmall` choice. The version was checked against the [CTAN ACM class listing](https://ctan.org/pkg/acmart).
+## 数据口径提醒
+
+* 四个分配器的颜色与标记形状固定：Greedy / Fast / Basic / PBQP。
+* Fast 的 `NumStores` 与非 Fast 的 `NumSpills` 不同源，不能画在同一坐标轴。
+* 分配耗时存在 0.1 ms 分辨率，`0.0` 表示低于分辨率。
+* `arithmetic` 族的运行时间差异在噪声内，正文不据此作加速/变慢判断。
+
+数据字段定义见 [../cs323-register-allocation/contracts/schema.md](../cs323-register-allocation/contracts/schema.md)，
+指标来源与限制见 [../cs323-register-allocation/docs/metrics_and_limitations.md](../cs323-register-allocation/docs/metrics_and_limitations.md)。

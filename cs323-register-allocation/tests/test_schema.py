@@ -94,13 +94,10 @@ class TestContractColumns(unittest.TestCase):
         self.assertIn("fast_num_stores", vr.REQUIRED_COMPILE)
         self.assertIn("pressure_verified", vr.REQUIRED_MANIFEST)
 
-    def test_prompt_column_lists(self):
-        prompt = (HERE.parent / "CS323_A_local_AI_agent_prompt.md")
-        if not prompt.exists():
-            self.skipTest("prompt document not present next to the project")
-        text = prompt.read_text(encoding="utf-8", errors="replace")
+    def test_schema_documents_contract_columns(self):
+        text = (HERE / "contracts" / "schema.md").read_text(encoding="utf-8")
         for col in vr.REQUIRED_COMPILE:
-            self.assertIn(col, text, f"{col} missing from the specification")
+            self.assertIn(col, text, f"{col} missing from contracts/schema.md")
 
 
 class TestValidation(unittest.TestCase):

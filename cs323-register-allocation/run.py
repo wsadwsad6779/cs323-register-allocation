@@ -15,7 +15,7 @@ Matrix definition (single source of truth: config/experiment.json):
     python3 run.py --mode smoke     # 2 cases x 4 allocators, end-to-end (~15 s)
     python3 run.py --mode full      # the 120-case matrix above (~56 min)
     python3 run.py --mode ablation  # register-file ablation, 30 rows (~5 min)
-    python3 run.py --mode unit      # python unit tests (101)
+    python3 run.py --mode unit      # python unit tests
     python3 run.py --mode validate  # re-check an existing export directory
 
 Design rules:
