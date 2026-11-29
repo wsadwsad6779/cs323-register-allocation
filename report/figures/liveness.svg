@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 48 780 306" role="img" aria-labelledby="title desc">
+  <title id="title">Three ranges overlap after the definition of c</title>
+  <desc id="desc">Six straight-line instructions define five values and return e. Filled dots are definitions and open dots are last uses. The counts after the six instructions, from left to right, are 1, 2, 3, 2, 1, and 0.</desc>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #192d34;
+      --text-muted: #4d6169;
+      --grid: #dce5e6;
+      --guide: #e7eeee;
+      --active: #175f67;
+      --peak-bg: #e8f2f2;
+      --quiet: #4d6169;
+    }
+    text { font-family: "Source Sans 3", sans-serif; }
+    .label { fill: var(--text-muted); font-size: 18px; }
+    .instruction text, .reg text { font-family: "DejaVu Sans Mono", "Cascadia Mono", monospace; }
+    .instruction { fill: var(--text); font-size: 17px; text-anchor: middle; }
+    .reg { fill: var(--text); font-size: 17px; }
+    .count { fill: var(--text); font-size: 18px; text-anchor: middle; }
+    .peak { fill: var(--active); font-weight: 600; }
+    .guide { stroke: var(--guide); stroke-width: 1; }
+    .rule { stroke: var(--grid); stroke-width: 1; }
+    .range { fill: none; stroke-width: 4.5; stroke-linecap: round; }
+  </style>
+  <rect width="780" height="360" fill="var(--bg)"/>
+  <rect x="361" y="94" width="108" height="217" fill="var(--peak-bg)"/>
+  <path class="guide" d="M145 94v182 M253 94v182 M361 94v182 M469 94v182 M577 94v182 M685 94v182"/>
+  <path class="rule" d="M35 94h710 M35 278h710 M35 313h710"/>
+
+  <text x="35" y="77" class="label">Code</text>
+  <g class="instruction">
+    <text x="145" y="77">a = in[0]</text>
+    <text x="253" y="77">b = in[1]</text>
+    <text x="361" y="77">c = a+b</text>
+    <text x="469" y="77">d = b+c</text>
+    <text x="577" y="77">e = a+d</text>
+    <text x="685" y="77">return e</text>
+  </g>
+  <g class="reg">
+    <text x="44" y="128">a</text>
+    <text x="44" y="160">b</text>
+    <text x="44" y="192">c</text>
+    <text x="44" y="224">d</text>
+    <text x="44" y="256">e</text>
+  </g>
+  <g stroke="var(--active)">
+    <path class="range" d="M145 122h432 M253 154h216 M361 186h108"/>
+    <g fill="var(--active)">
+      <circle cx="145" cy="122" r="5"/>
+      <circle cx="253" cy="154" r="5"/>
+      <circle cx="361" cy="186" r="5"/>
+    </g>
+    <g fill="var(--bg)" stroke-width="2.5">
+      <circle cx="577" cy="122" r="5"/>
+      <circle cx="469" cy="154" r="5"/>
+      <circle cx="469" cy="186" r="5"/>
+    </g>
+  </g>
+  <g stroke="var(--quiet)">
+    <path class="range" d="M469 218h108 M577 250h108"/>
+    <g fill="var(--quiet)">
+      <circle cx="469" cy="218" r="5"/>
+      <circle cx="577" cy="250" r="5"/>
+    </g>
+    <g fill="var(--bg)" stroke-width="2.5">
+      <circle cx="577" cy="218" r="5"/>
+      <circle cx="685" cy="250" r="5"/>
+    </g>
+  </g>
+  <text x="35" y="302" class="label">Live after</text>
+  <g class="count">
+    <text x="199" y="303">1</text>
+    <text x="307" y="303">2</text>
+    <text x="415" y="303" class="peak">3</text>
+    <text x="523" y="303">2</text>
+    <text x="631" y="303">1</text>
+    <text x="713" y="303">0</text>
+  </g>
+  <circle cx="41" cy="336" r="4.5" fill="var(--quiet)"/>
+  <text x="53" y="341" class="label">Definition</text>
+  <circle cx="155" cy="336" r="4.5" fill="var(--bg)" stroke="var(--quiet)" stroke-width="2"/>
+  <text x="167" y="341" class="label">Last use</text>
+  <text x="745" y="341" text-anchor="end" class="label peak">Peak pressure = 3</text>
+</svg>

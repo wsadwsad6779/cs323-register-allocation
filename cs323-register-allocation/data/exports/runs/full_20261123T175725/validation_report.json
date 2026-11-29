@@ -1,0 +1,439 @@
+{
+  "spill_runtime_association": {
+    "per_allocator": {
+      "greedy": {
+        "n_groups": 120,
+        "pearson_r": 0.7293057882012742,
+        "interpretation": "stronger association"
+      },
+      "fast": {
+        "n_groups": 120,
+        "pearson_r": 0.8854089484694669,
+        "interpretation": "stronger association"
+      }
+    },
+    "note": "Pearson correlation between verified MIR stack traffic (stores+loads) and median ns/call, computed within one allocator so the allocator effect is not confounded with the spill count. Correlation is not causation."
+  },
+  "allocator_cost": {
+    "method": "llc --time-passes, RA pass wall time, max over 3 repeats per build (timer quantised to 0.1 ms downward)",
+    "per_group": {
+      "arithmetic/high/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.73,
+        "ra_pass_ms_median": 0.55,
+        "ra_percent_of_total_mean": 8.77,
+        "llc_wall_net_ms_mean": 15.6148
+      },
+      "arithmetic/high/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.15,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 2.11,
+        "llc_wall_net_ms_mean": 14.6685
+      },
+      "arithmetic/high/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 3.365,
+        "ra_pass_ms_median": 2.65,
+        "ra_percent_of_total_mean": 30.66,
+        "llc_wall_net_ms_mean": 16.8195
+      },
+      "arithmetic/high/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 2.695,
+        "ra_pass_ms_median": 2.65,
+        "ra_percent_of_total_mean": 28.35,
+        "llc_wall_net_ms_mean": 17.7611
+      },
+      "arithmetic/low/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.155,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 2.2,
+        "llc_wall_net_ms_mean": 24.0184
+      },
+      "arithmetic/low/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.095,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 1.19,
+        "llc_wall_net_ms_mean": 24.2333
+      },
+      "arithmetic/low/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.275,
+        "ra_pass_ms_median": 0.25,
+        "ra_percent_of_total_mean": 3.61,
+        "llc_wall_net_ms_mean": 23.5418
+      },
+      "arithmetic/low/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.495,
+        "ra_pass_ms_median": 0.5,
+        "ra_percent_of_total_mean": 6.64,
+        "llc_wall_net_ms_mean": 23.9006
+      },
+      "arithmetic/medium/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.59,
+        "ra_pass_ms_median": 0.5,
+        "ra_percent_of_total_mean": 5.55,
+        "llc_wall_net_ms_mean": 33.1925
+      },
+      "arithmetic/medium/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.195,
+        "ra_pass_ms_median": 0.2,
+        "ra_percent_of_total_mean": 1.72,
+        "llc_wall_net_ms_mean": 29.2583
+      },
+      "arithmetic/medium/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 2.02,
+        "ra_pass_ms_median": 1.95,
+        "ra_percent_of_total_mean": 16.66,
+        "llc_wall_net_ms_mean": 30.8972
+      },
+      "arithmetic/medium/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 2.205,
+        "ra_pass_ms_median": 1.9,
+        "ra_percent_of_total_mean": 17.82,
+        "llc_wall_net_ms_mean": 33.1367
+      },
+      "branch/high/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.86,
+        "ra_pass_ms_median": 0.7,
+        "ra_percent_of_total_mean": 9.37,
+        "llc_wall_net_ms_mean": 16.0136
+      },
+      "branch/high/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.2,
+        "ra_pass_ms_median": 0.2,
+        "ra_percent_of_total_mean": 2.46,
+        "llc_wall_net_ms_mean": 16.3204
+      },
+      "branch/high/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 3.21,
+        "ra_pass_ms_median": 2.7,
+        "ra_percent_of_total_mean": 29.44,
+        "llc_wall_net_ms_mean": 16.9663
+      },
+      "branch/high/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 2.795,
+        "ra_pass_ms_median": 2.65,
+        "ra_percent_of_total_mean": 25.51,
+        "llc_wall_net_ms_mean": 18.5208
+      },
+      "branch/low/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.11,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 1.83,
+        "llc_wall_net_ms_mean": 12.2802
+      },
+      "branch/low/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.06,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 1.43,
+        "llc_wall_net_ms_mean": 13.1703
+      },
+      "branch/low/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.125,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 2.58,
+        "llc_wall_net_ms_mean": 12.4573
+      },
+      "branch/low/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.255,
+        "ra_pass_ms_median": 0.2,
+        "ra_percent_of_total_mean": 5.46,
+        "llc_wall_net_ms_mean": 12.764
+      },
+      "branch/medium/basic": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.285,
+        "ra_pass_ms_median": 0.3,
+        "ra_percent_of_total_mean": 4.54,
+        "llc_wall_net_ms_mean": 15.207
+      },
+      "branch/medium/fast": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.115,
+        "ra_pass_ms_median": 0.1,
+        "ra_percent_of_total_mean": 1.62,
+        "llc_wall_net_ms_mean": 15.3988
+      },
+      "branch/medium/greedy": {
+        "n": 20,
+        "ra_pass_ms_mean": 1.46,
+        "ra_pass_ms_median": 1.05,
+        "ra_percent_of_total_mean": 17.86,
+        "llc_wall_net_ms_mean": 14.2938
+      },
+      "branch/medium/pbqp": {
+        "n": 20,
+        "ra_pass_ms_mean": 0.85,
+        "ra_pass_ms_median": 0.9,
+        "ra_percent_of_total_mean": 13.34,
+        "llc_wall_net_ms_mean": 16.0669
+      }
+    },
+    "greedy_over_fast_ratio": {
+      "arithmetic/low": {
+        "greedy_over_fast": 2.89,
+        "greedy_ra_pass_ms": 0.275,
+        "fast_ra_pass_ms": 0.095
+      },
+      "arithmetic/medium": {
+        "greedy_over_fast": 10.36,
+        "greedy_ra_pass_ms": 2.02,
+        "fast_ra_pass_ms": 0.195
+      },
+      "arithmetic/high": {
+        "greedy_over_fast": 22.43,
+        "greedy_ra_pass_ms": 3.365,
+        "fast_ra_pass_ms": 0.15
+      },
+      "branch/low": {
+        "greedy_over_fast": 2.08,
+        "greedy_ra_pass_ms": 0.125,
+        "fast_ra_pass_ms": 0.06
+      },
+      "branch/medium": {
+        "greedy_over_fast": 12.7,
+        "greedy_ra_pass_ms": 1.46,
+        "fast_ra_pass_ms": 0.115
+      },
+      "branch/high": {
+        "greedy_over_fast": 16.05,
+        "greedy_ra_pass_ms": 3.21,
+        "fast_ra_pass_ms": 0.2
+      }
+    },
+    "pressure_growth": {
+      "arithmetic/greedy": {
+        "low_medium_high_ms": [
+          0.275,
+          2.02,
+          3.365
+        ],
+        "monotone_increasing": true,
+        "high_over_low": 12.24
+      },
+      "branch/greedy": {
+        "low_medium_high_ms": [
+          0.125,
+          1.46,
+          3.21
+        ],
+        "monotone_increasing": true,
+        "high_over_low": 25.68
+      },
+      "arithmetic/fast": {
+        "low_medium_high_ms": [
+          0.095,
+          0.195,
+          0.15
+        ],
+        "monotone_increasing": false,
+        "high_over_low": 1.58
+      },
+      "branch/fast": {
+        "low_medium_high_ms": [
+          0.06,
+          0.115,
+          0.2
+        ],
+        "monotone_increasing": true,
+        "high_over_low": 3.33
+      }
+    },
+    "caution": "ra_pass_ms isolates the allocator; llc_wall_ms does not and is dominated by ~24 ms of process start-up"
+  },
+  "spill_metric_cross_validation": {
+    "available": true,
+    "population": "greedy rows only (Fast has no NumSpills; its counters are NumStores/NumLoads and are not comparable)",
+    "n_rows": 120,
+    "by_level": {
+      "low": {
+        "n": 40,
+        "native_mean": 0.0,
+        "mir_mean": 0.0,
+        "mean_signed_diff": 0.0,
+        "max_abs_diff": 0.0,
+        "exact_match_rows": 40
+      },
+      "medium": {
+        "n": 40,
+        "native_mean": 7.03,
+        "mir_mean": 7.83,
+        "mean_signed_diff": 0.8,
+        "max_abs_diff": 4.0,
+        "exact_match_rows": 22
+      },
+      "high": {
+        "n": 40,
+        "native_mean": 54.02,
+        "mir_mean": 65.5,
+        "mean_signed_diff": 11.47,
+        "max_abs_diff": 43.0,
+        "exact_match_rows": 12
+      }
+    },
+    "pearson_r": 0.985700684808989,
+    "agreement_at_low_pressure": "proxy equals native spills where pressure is low",
+    "interpretation": "The MIR proxy counts allocator-generated store instructions; NumSpills counts spilled register operands. They coincide when every spill produces exactly one store and nothing is folded or rematerialised. Divergence at high pressure is the quantitative cost of that approximation and must be reported, not hidden."
+  },
+  "ok": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "checks": [
+    {
+      "name": "schema:manifest.csv:required_columns",
+      "ok": true,
+      "severity": "error",
+      "detail": "all 11 contract columns present"
+    },
+    {
+      "name": "schema:manifest.csv:rows",
+      "ok": true,
+      "severity": "info",
+      "detail": "120 rows"
+    },
+    {
+      "name": "schema:manifest.csv:extension_columns",
+      "ok": true,
+      "severity": "info",
+      "detail": "extension columns present: 5/5"
+    },
+    {
+      "name": "schema:compile_results.csv:required_columns",
+      "ok": true,
+      "severity": "error",
+      "detail": "all 22 contract columns present"
+    },
+    {
+      "name": "schema:compile_results.csv:rows",
+      "ok": true,
+      "severity": "info",
+      "detail": "480 rows"
+    },
+    {
+      "name": "schema:compile_results.csv:extension_columns",
+      "ok": true,
+      "severity": "info",
+      "detail": "extension columns present: 44/44"
+    },
+    {
+      "name": "schema:runtime_results.csv:required_columns",
+      "ok": true,
+      "severity": "error",
+      "detail": "all 14 contract columns present"
+    },
+    {
+      "name": "schema:runtime_results.csv:rows",
+      "ok": true,
+      "severity": "info",
+      "detail": "4800 rows"
+    },
+    {
+      "name": "schema:runtime_results.csv:extension_columns",
+      "ok": true,
+      "severity": "info",
+      "detail": "extension columns present: 8/8"
+    },
+    {
+      "name": "ir:single_sha256_per_case",
+      "ok": true,
+      "severity": "error",
+      "detail": "120 cases each have exactly one IR hash"
+    },
+    {
+      "name": "compile:all_ok",
+      "ok": true,
+      "severity": "info",
+      "detail": "all 480 compile rows ok"
+    },
+    {
+      "name": "compile:same_ir_for_both_allocators",
+      "ok": true,
+      "severity": "error",
+      "detail": "120 cases share one IR hash across allocators"
+    },
+    {
+      "name": "compile:llvm_stats_flag_consistent",
+      "ok": true,
+      "severity": "info",
+      "detail": "spill_count_verified is only set when LLVM stats were available"
+    },
+    {
+      "name": "compile:llvm_stats_available",
+      "ok": true,
+      "severity": "info",
+      "detail": "480/480 rows have LLVM -stats counters (requires an asserts-enabled LLVM; MIR columns carry the spill signal otherwise)"
+    },
+    {
+      "name": "compile:spill_not_cross_comparable",
+      "ok": true,
+      "severity": "info",
+      "detail": "no row claims cross-allocator spill comparability"
+    },
+    {
+      "name": "compile:mir_spill_evidence",
+      "ok": true,
+      "severity": "info",
+      "detail": "240/240 primary-allocator rows have verified post-RA MIR spill counts (basic/pbqp are reference points, not required)"
+    },
+    {
+      "name": "runtime:all_valid",
+      "ok": true,
+      "severity": "info",
+      "detail": "all 4800 runtime rows valid"
+    },
+    {
+      "name": "runtime:checksum_agrees_across_allocators",
+      "ok": true,
+      "severity": "error",
+      "detail": "120 (case,input) groups agree"
+    },
+    {
+      "name": "runtime:checksum_matches_reference",
+      "ok": true,
+      "severity": "error",
+      "detail": "all rows match the reference build"
+    },
+    {
+      "name": "runtime:min_trials_per_group",
+      "ok": true,
+      "severity": "error",
+      "detail": "all 480 groups have >= 1 valid trials"
+    },
+    {
+      "name": "pressure:verified_fraction",
+      "ok": true,
+      "severity": "info",
+      "detail": "120/120 cases with verified machine-level pressure; methods={'mir_liveness': 120}"
+    },
+    {
+      "name": "pressure:increases_with_target",
+      "ok": true,
+      "severity": "info",
+      "detail": "measured peak rises with target_pressure for every family"
+    },
+    {
+      "name": "stats:missing_is_null_not_zero",
+      "ok": true,
+      "severity": "info",
+      "detail": "no fabricated zeros alongside stats_available=false"
+    }
+  ],
+  "failed": []
+}

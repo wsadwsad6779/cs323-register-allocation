@@ -1,0 +1,33 @@
+{
+  "path": "/home/asus/llvm-build/bin/llc",
+  "version": "LLVM (http://llvm.org/):\n  LLVM version 21.1.8\n  Optimized build with assertions.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: arrowlake-s\n\n  Registered Targets:\n    x86    - 32-bit X86: Pentium-Pro and above\n    x86-64 - 64-bit X86: EM64T and AMD64",
+  "regalloc_values": [
+    "greedy",
+    "fast"
+  ],
+  "regalloc_flag_style": "-regalloc=<name>",
+  "supports_stats_flag": true,
+  "stats_flag_name": "-stats",
+  "supports_save_stats": false,
+  "stop_before": {
+    "greedy": true,
+    "regalloc": false,
+    "regallocfast": true,
+    "virtregrewriter": true,
+    "prologepilog": true,
+    "machine-scheduler": true
+  },
+  "supports_time_passes": true,
+  "supports_filetype_obj": true,
+  "supports_print_mir": true,
+  "print_mir_pass": {
+    "greedy": "greedy",
+    "fast": "regallocfast",
+    "basic": "regallocbasic"
+  },
+  "stats_probe_output": "===-------------------------------------------------------------------------===\n                          ... Statistics Collected ...\n===-------------------------------------------------------------------------===\n\n  2 asm-printer       - Number of machine instrs printed\n  4 assembler         - Number of emitted assembler fragments - align\n  6 assembler         - Number of emitted assembler fragments - data\n 10 assembler         - Number of emitted assembler fragments - total\n768 assembler         - Number of emitted object file bytes\n  1 assembler         - Number of assembler layout and relaxation steps\n  4 assembler         - Number of evaluated fixups\n  1 dwarf-eh-prepare  - Number of functions with unwind\n  4 elf-object-writer - Total size of SHF_ALLOC text sections\n 64 elf-object-writer - Total size of ELF headers\n 24 elf-object-writer - Total size of relocation sections\n448 elf-object-writer - Total size of section headers table\n 77 elf-object-writer - Total size of SHT_STRTAB sections\n 96 elf-object-writer - Total size of SHT_SYMTAB sections\n 48 elf-object-writer - Total size of unwind sections\n  1 isel              - Number of blocks selected using DAG\n  3 isel              - Number of times dag isel has to try another path\n  1 isel              - Number of entry blocks encountered\n  3 machine-scheduler - Number of instructions in source order after pre-RA scheduling\n  3 machine-scheduler - Number of instructions scheduled by pre-RA scheduler\n 44 mcexpr            - Number of MCExpr evaluations\n  1 prologepilog      - Number of functions seen in PEI\n  2 regalloc          - Number of registers assigned\n  2 regalloc          - Number of identity moves eliminated after rewriting\n  1 shrink-wrap       - Number of functions\n  1 stackmaps         - Number of functions skipped\n  1 stackmaps         - Number of functions visited",
+  "notes": [
+    "--save-stats unavailable or produced no file (rc=1); tried _probe_stats.json and _probe_stats2.json",
+    "MIR obtained via -print-before/-print-after (stop-before returns IR on this build); passes={'greedy': 'greedy', 'fast': 'regallocfast', 'basic': 'regallocbasic'}"
+  ]
+}

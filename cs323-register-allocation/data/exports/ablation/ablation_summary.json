@@ -1,0 +1,22 @@
+{
+  "run_id": "ablation_20261123T190347",
+  "rows": 30,
+  "purpose": "Direct causal test of 'fewer registers -> more spilling': identical IR is code-generated for a 64-bit target (16 GPRs) and a 32-bit target (8 GPRs), changing ONLY the register file size.",
+  "variants": [
+    {
+      "name": "x86_64",
+      "triple": "x86_64-pc-linux-gnu",
+      "cpu": "x86-64",
+      "features": "",
+      "note": "16 general-purpose registers"
+    },
+    {
+      "name": "i386",
+      "triple": "i386-pc-linux-gnu",
+      "cpu": "i686",
+      "features": "",
+      "note": "8 general-purpose registers; same frontend IR, half the register file"
+    }
+  ],
+  "caution": "Rows here use different target triples and must NOT be mixed into the main matrix CSVs."
+}

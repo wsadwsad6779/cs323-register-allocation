@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "seed_base": 1,
+  "toolchain": {
+    "clang": null,
+    "llc": "/home/asus/llvm-build/bin/llc",
+    "llvm_size": null,
+    "size": null,
+    "extra_search_dirs": [],
+    "notes": "llc points at an asserts-enabled LLVM 21.1.8 build so that -stats counters are available. clang stays the system 21.1.8 (same major) because IR generation is unaffected by assertions."
+  },
+  "target": {
+    "triple": "x86_64-pc-linux-gnu",
+    "cpu": "x86-64",
+    "features": "",
+    "pin_target": true
+  },
+  "ir_generation": {
+    "clang_opt": "-O2",
+    "llvm_target_triple": "x86_64-pc-linux-gnu",
+    "extra_flags": [
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops"
+    ]
+  },
+  "codegen": {
+    "llc_opt": "2",
+    "filetype": "obj",
+    "llc_timing_trials": 5,
+    "measure_process_baseline": true,
+    "baseline_samples": 15
+  },
+  "matrix": {
+    "families": [
+      "arithmetic",
+      "branch"
+    ],
+    "levels": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "level_pressure": {
+      "low": 4,
+      "medium": 12,
+      "high": 24
+    },
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "allocators": [
+      "greedy",
+      "fast",
+      "basic",
+      "pbqp"
+    ],
+    "primary_allocators": [
+      "greedy",
+      "fast"
+    ],
+    "notes": "greedy/fast are the research question; basic/pbqp are included as reference points (both are VirtRegMap-based, so their spill counters are directly comparable to greedy)."
+  },
+  "runtime": {
+    "trials": 10,
+    "warmup_calls": 50,
+    "input_size": 4096,
+    "target_sample_ns": 80000000,
+    "max_calls": 200000,
+    "timeout_s": 300,
+    "report_spread": true
+  },
+  "smoke": {
+    "family": "arithmetic",
+    "levels": [
+      "low",
+      "high"
+    ],
+    "seed": 1,
+    "trials": 3,
+    "input_size": 512
+  },
+  "ablation": {
+    "enabled": true,
+    "purpose": "Direct causal test of 'fewer registers -> more spilling': identical IR is code-generated for a 64-bit target (16 GPRs) and a 32-bit target (8 GPRs), changing ONLY the register file size.",
+    "variants": [
+      {
+        "name": "x86_64",
+        "triple": "x86_64-pc-linux-gnu",
+        "cpu": "x86-64",
+        "features": "",
+        "note": "16 general-purpose registers"
+      },
+      {
+        "name": "i386",
+        "triple": "i386-pc-linux-gnu",
+        "cpu": "i686",
+        "features": "",
+        "note": "8 general-purpose registers; same frontend IR, half the register file"
+      }
+    ],
+    "allocators": [
+      "greedy"
+    ],
+    "levels": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "families": [
+      "arithmetic"
+    ],
+    "note": "Runs as a separate, explicitly labelled experiment. Its rows are never merged into the main matrix because the target triple differs."
+  }
+}

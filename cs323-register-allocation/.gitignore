@@ -1,0 +1,52 @@
+# ---- CS323 register-allocation experiment ----
+
+# Generated experiment data: C sources, IR, MIR, asm, objects, binaries, logs.
+# Kept locally for review; the delivered CSVs live in data/exports/.
+data/raw/
+
+# Compiler and build by-products
+*.o
+*.obj
+*.ll
+*.mir
+*.s
+*.asm
+*.bc
+*.exe
+*.out
+
+
+# Large or verbose raw log dumps
+*.dump
+*_raw.txt
+*_err.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Editor / OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Keep the delivered results even though they are small
+!data/exports/
+
+# data/exports/releases/ holds the packaged raw-evidence archive for each run
+# (about 29 MB for a full run). It is deliberately committed so a reader can
+# obtain the MIR / assembly / LLVM stats without rebuilding anything.
+# Do not add a *.zip rule here.
+!data/exports/releases/
+!data/exports/runs/

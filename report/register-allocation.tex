@@ -1,0 +1,233 @@
+\documentclass[acmsmall,nonacm]{acmart}
+\usepackage{dcolumn}
+\usepackage{placeins}
+
+\settopmatter{printacmref=false,printccs=false}
+\title{Register Allocation Under Pressure in LLVM}
+\IfFileExists{authors.tex}{\input{authors.tex}}{\author{CS323 Project Team}}
+\authorsaddresses{}
+
+\begin{document}
+\begin{abstract}
+We compare four register allocators in LLVM 21.1.8 on 120 generated x86-64 kernels from two workload families at three measured levels of register pressure. Each allocator receives the same LLVM IR for a given kernel. We measure allocation-pass time, generated text size, and static stack accesses, and analyze 4,800 runtime trials. Median stack loads and stores rise with pressure for the three allocators with verified machine IR counts. Greedy generates the smallest median text section in all six workload--pressure groups, and Fast takes less time in the allocation pass. Their median runtime ratios stay close to one on arithmetic kernels. On branch-heavy kernels, Fast takes 1.16--2.56 times as long as Greedy, with the largest relative gap at low pressure. These results show how workload structure changes the trade-off between allocation effort and runtime.
+\end{abstract}
+\keywords{LLVM, register allocation, register pressure, spilling, benchmarking}
+\maketitle
+
+\section{Introduction}
+
+Register allocation links two costs that matter at different times. Extra work by the compiler can improve register assignments, while loads and stores introduced during allocation can cost time on every execution of the generated code. The trade-off becomes harder to predict as more values are live at once. A workload with frequent transitions between basic blocks can also challenge an allocator even when relatively few values are live at any one point.
+
+LLVM provides several allocation strategies within a common backend \cite{lattner2004llvm}. Xavier et al.\ observed differences in compilation and runtime across allocators in an earlier LLVM release \cite{xavier2012analysis}. We compare Greedy, Fast, Basic, and PBQP in LLVM 21.1.8 on matched input IR. Straight-line and branch-heavy loop bodies let us compare workloads with similar measured peak liveness but different control flow.
+
+We ask how native spilling and static stack accesses change as measured pressure rises, how allocators trade pass time for code size, and how generated-code runtime varies across pressure settings and workloads. These questions motivate separate measurements of native allocator events, static machine instructions, and execution time.
+
+\section{Background and Related Work}
+
+\subsection{Liveness and Spilling}
+
+A value is live when execution can reach a use before the value is overwritten. Overlapping live ranges compete for registers in the same class, subject to preassigned registers and instruction constraints. The allocator can spill a value for part of its live range, reload it later, or rematerialize it by recomputing it.
+
+Figure~\ref{fig:liveness} shows the overlap in a straight-line block. Immediately after the definition of \texttt{c}, three values have later uses. In the experiment, liveness is measured on machine instructions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/liveness.pdf}
+  \caption{Live ranges in a straight-line block.}
+  \label{fig:liveness}
+  \Description{Horizontal intervals for a through e start at filled definition points and end at open last-use points. The column after the definition of c is highlighted as the peak of three live values.}
+\end{figure}
+
+Graph-coloring allocation represents overlapping live ranges as interference edges \cite{chaitin1981}. Optimistic coloring and rematerialization give the allocator additional ways to avoid stack traffic \cite{briggs1994}. When spilling is needed, the placement of loads and stores affects their cost, particularly under tight register constraints or across different control-flow paths \cite{appel2001spilling,braun2009}. Spill placement interacts with coalescing, move insertion, and physical-register assignment, each of which can change the resulting instruction sequence \cite{koes2009deconstructed}.
+
+\subsection{Allocation Cost and Code Quality}
+
+Linear scan limits allocation work by processing live intervals in order. Poletto and Sarkar used synthetic programs with different numbers of overlapping intervals to study this cost \cite{poletto1999}. A progressive allocator can spend additional time improving an initial assignment \cite{koes2006progressive}. More effort during allocation may reduce the number or size of generated instructions. We therefore measure pass time and generated text size separately.
+
+\subsection{LLVM Allocators and Prior Evaluations}
+
+LLVM introduced Greedy as its optimizing allocator in version 3.0. It uses eviction and live-range splitting to improve register assignments \cite{olesen2011}. In LLVM 21.1.8, Fast allocates one machine basic block at a time. Basic processes live intervals through a priority queue and can spill interfering intervals to make room for an assignment \cite{llvm2025}.\footnote{The relevant implementation files are in \href{https://github.com/llvm/llvm-project/tree/llvmorg-21.1.8/llvm/lib/CodeGen}{LLVM 21.1.8's \texttt{llvm/lib/CodeGen} directory}, including the four \texttt{RegAlloc*.cpp} files, \texttt{InlineSpiller.cpp}, and \texttt{TargetPassConfig.cpp}.} PBQP formulates assignment choices and interference costs as a partitioned Boolean quadratic programming problem. This approach dates to work by Scholz and Eckstein on irregular architectures \cite{scholz2002irregular}.
+
+Fried et al.\ adapted Greedy to improve code density on RISC-V and found that changes in estimated spill and reload costs were only weakly correlated with runtime changes \cite{fried2023compressed}. Here we hold the x86-64 target fixed and vary the generated workloads. The four-way comparison follows Xavier et al., and the pressure sweep follows the synthetic stress-testing approach of Poletto and Sarkar \cite{xavier2012analysis,poletto1999}.
+
+\section{Methods}
+
+\subsection{Workloads and Pressure Settings}
+
+Both workload families implement a scalar kernel over an array of unsigned 64-bit integers. Arithmetic updates dependent accumulators in a loop with a straight-line body. Branch updates accumulator state under input-dependent conditions. Both families carry state across iterations and fold the accumulators into a returned checksum. Three generator settings use 4, 12, or 24 accumulators. Twenty seeds per family and setting vary constants and dependency wiring. Changing the number of accumulators also changes the work performed, so comparisons across levels describe this benchmark family. The matched comparison across allocators holds the case fixed.
+
+\subsection{Compilation Setup}
+
+We ran the experiment under WSL2 Linux on an Intel Core Ultra 7 255HX. Clang, \texttt{llc}, and \texttt{llvm-size} were version 21.1.8, with assertions enabled in \texttt{llc} for native statistics. Clang generated one IR module per case at \texttt{-O2}, with loop vectorization, SLP vectorization, and loop unrolling disabled. The target triple was \texttt{x86\_64-pc-linux-gnu} and the CPU target was generic \texttt{x86-64}.
+
+We compiled each of the 120 modules with Greedy, Fast, Basic, and PBQP at backend optimization level 2, varying the \texttt{-regalloc} flag. All 480 recorded IR hashes match their case's manifest entry.
+
+\subsection{Register Pressure and Stack Accesses}
+
+We use the machine IR (MIR) immediately before Greedy allocation to obtain a common case-level pressure indicator for the four allocator runs \cite{llvm_mir}. For each block, the live-out set is the union of the successors' live-in sets. The live-in set includes uses that precede local definitions and live-out values that the block does not define. A backward scan then counts simultaneously live values within each register-class family. We group aliased x86 general-purpose register classes and omit virtual registers defined only by immediate materialization. The largest resulting peak is the pressure indicator for that case.
+
+We count static loads and stores to spill slots in post-allocation MIR. Greedy, Basic, and PBQP all use LLVM's \texttt{InlineSpiller}, which reports \texttt{NumSpills} and \texttt{NumReloads}. Fast reports its own \texttt{NumStores} and \texttt{NumLoads} \cite{llvm2025}. We compare the shared native counter among Greedy, Basic, and PBQP in high-pressure Branch, where each count comes from LLVM statistics. Table~\ref{tab:evidence} gives coverage out of 40 builds per allocator and pressure level and 120 across levels.
+
+\begin{table}[!htbp]
+  \caption{Builds with verified allocator and MIR counts.}
+  \label{tab:evidence}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Native events} & \multicolumn{1}{c}{Post-RA MIR} \\
+    \cmidrule(lr){3-5}\cmidrule(l){6-6}
+    Allocator & Native event pair & Low & Medium & High & All levels \\
+    \midrule
+    Greedy & Spill / reload & 0 & 40 & 40 & 120 \\
+    Fast   & Store / load   & 40 & 40 & 40 & 120 \\
+    Basic  & Spill / reload & 0 & 40 & 40 & 120 \\
+    PBQP   & Spill / reload & 0 & 40 & 40 & 0 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Allocation Time, Code Size, and Runtime}
+
+For each build, we take the median of five wall-time readings for the selected allocator pass from \texttt{llc --time-passes}. This reduces the influence of an isolated slow reading. The timer reports at 0.1~ms resolution, so 0.0~ms indicates a time below that resolution. Code size is the number of bytes in the generated text section.
+
+We ran each binary ten times with an input of 4,096 elements. Each trial measures repeated kernel calls in a separate process after warmup and calibration. Within each case, the four allocators are interleaved by trial. All 4,800 trials completed successfully and produced the expected checksums.
+
+\subsection{Runtime Analysis}
+
+Repeated timings of a binary and variation across generated kernels are different sources of variability \cite{kalibera2013rigorous}. We summarize the ten trials for each case and allocator by their median. For a matched case, $t_{\mathrm{F}}$ and $t_{\mathrm{G}}$ are the Fast and Greedy medians. We compute the ratio $t_{\mathrm{F}}/t_{\mathrm{G}}$ and the difference $t_{\mathrm{F}}-t_{\mathrm{G}}$. Within each workload and pressure group, we resample the 20 paired cases 10,000 times with a fixed seed. The 2.5th and 97.5th percentiles of the resampled medians give the pointwise 95\% intervals. These intervals describe variation across generated cases with the within-case medians held fixed. Table~\ref{tab:allruntime} reports descriptive runtime ratios for Basic and PBQP.
+
+\section{Results}
+
+\subsection{Measured Register Pressure}
+
+Figure~\ref{fig:design} shows the median and range across 20 seeds per setting. The three Arithmetic settings give peaks of 8, 16, and 28 live virtual registers. The corresponding Branch medians are 7, 15, and 27. Only low-pressure Branch varies across seeds, with peaks between 7 and 9.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/design.pdf}
+  \caption{Peak pre-allocation liveness by accumulator setting (20 cases per point).}
+  \label{fig:design}
+  \Description{Peak liveness rises from 8 to 16 to 28 for Arithmetic and from 7 to 15 to 27 for Branch. Only low-pressure Branch varies across seeds, ranging from 7 to 9.}
+\end{figure}
+
+\subsection{Spills and Stack Accesses}
+
+Figure~\ref{fig:stack} compares static stores and loads on a common color scale. A dash marks an unverified count. All verified median series increase across the three pressure settings. In low-pressure Branch, Fast records medians of 35 stores and 41.5 loads, and Greedy and Basic both record zero. At high pressure in Branch, Fast reaches 138 stores and 190 loads. Basic has more stores (169) and fewer loads (91.5). Their runtime costs also depend on where the allocator places the instructions \cite{appel2001spilling,braun2009}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.97\linewidth]{figures/stack.pdf}
+  \caption{Median stack loads and stores across 20 cases per group.}
+  \label{fig:stack}
+  \Description{The shades encode median counts on a common scale. Fast has accesses even at low pressure, where Greedy and Basic have verified zeros. PBQP entries are unverified.}
+\end{figure}
+
+The ordering reverses between metrics in high-pressure Branch (Figure~\ref{fig:native}). Basic reports a median of 47 \texttt{InlineSpiller} spills to Greedy's 65, yet its post-allocation MIR contains a median of 169 stack stores to Greedy's 88. PBQP reports a median of 37 native spills and 42 reloads in the same group. Its MIR counts are unverified.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/native.pdf}
+  \caption{Median native spills and MIR stores across 20 high-pressure Branch cases.}
+  \label{fig:native}
+  \Description{The panels use separate scales. Greedy has 65 median native spills and 88 median MIR stores. Basic has 47 spills and 169 stores. PBQP has 37 native spills and unverified store counts.}
+\end{figure}
+
+\subsection{Allocation Time and Code Size}
+
+Figure~\ref{fig:cost} compares allocation-pass time and text size for the high-pressure groups.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.97\linewidth]{figures/cost.pdf}
+  \caption{High-pressure pass time and text size (20 cases per series, all times positive).}
+  \label{fig:cost}
+  \Description{Hollow markers show individual builds and filled markers show allocator medians. Fast has shorter pass times and Greedy has smaller text sections in both workloads. Panel axes are shared.}
+\end{figure}
+
+Fast has a lower group median pass time than Greedy at all six settings. In low-pressure Branch, the median is below the reporting resolution for all 20 Fast builds, compared with a 0.1~ms group median for Greedy. Across both low-pressure groups, 29 build medians fall below the resolution (22 Fast and seven Basic). All high-pressure build medians are positive and appear in the log-scale plot. In high-pressure Branch, the group medians are 0.1~ms for Fast, 0.5~ms for Basic, 1.8~ms for PBQP, and 2.2~ms for Greedy.
+
+Greedy produces the smallest median text section in all six groups. At high pressure, that size advantage comes with higher pass times than Fast or Basic. For Branch, Greedy's median is 2,311~bytes, versus 3,043~bytes for Fast. Basic and PBQP lie between them. For Arithmetic, the largest median text section belongs to Basic at about 2,516~bytes. This is the kind of allocation-time and code-size trade-off evaluated in work on progressive allocation \cite{koes2006progressive}.
+
+\FloatBarrier
+\subsection{Runtime Across Workloads}
+
+Figure~\ref{fig:runtime} shows the paired Fast and Greedy timings on both relative and absolute scales.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.97\linewidth]{figures/runtime.pdf}
+  \caption{Paired runtime ratios and differences for Fast and Greedy (20 cases per row).}
+  \label{fig:runtime}
+  \Description{Unfilled points show individual matched cases. Filled points and horizontal bars mark medians and pointwise 95 percent intervals. Dashed vertical lines mark equal runtime. Arithmetic stays near parity. Branch has its largest ratio at low pressure and its largest time difference at medium pressure.}
+\end{figure}
+
+In Arithmetic the median Fast/Greedy ratios are 0.98, 0.99, and 1.01. All three group-level intervals span one. In Branch all three median ratios exceed one, with pointwise intervals of 2.51--2.58, 1.54--1.87, and 1.13--1.20 from low to high pressure.
+
+The median relative gap for Branch is largest at low pressure. The median absolute gaps are 9.49, 11.18, and 5.40~\textmu{}s per call, with overlapping intervals at low and medium pressure. Greedy's runtime also grows across levels, increasing the denominator of the ratio.
+
+Table~\ref{tab:allruntime} extends the paired ratio comparison to Basic and PBQP. On high-pressure Arithmetic, their median ratios are 1.54 and 1.21, compared with 1.01 for Fast. On high-pressure Branch, Basic and PBQP both have median ratios near 1.34, compared with 1.16 for Fast. The relative runtime ranking depends on the workload.
+
+\begin{table}[!htbp]
+  \caption{Median runtime ratios relative to Greedy.}
+  \label{tab:allruntime}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{3}{D{.}{.}{2}}@{}}
+    \toprule
+    Workload & Pressure & \multicolumn{1}{c}{Fast}
+      & \multicolumn{1}{c}{Basic} & \multicolumn{1}{c}{PBQP} \\
+    \midrule
+    Arithmetic & Low    & 0.98 & 0.97 & 0.99 \\
+               & Medium & 0.99 & 1.00 & 1.03 \\
+               & High   & 1.01 & 1.54 & 1.21 \\
+    \addlinespace
+    Branch     & Low    & 2.56 & 0.99 & 0.99 \\
+               & Medium & 1.69 & 1.16 & 1.10 \\
+               & High   & 1.16 & 1.34 & 1.34 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\FloatBarrier
+\section{Discussion}
+
+\subsection{Why Workload Structure Matters}
+
+Low-pressure Branch has a median peak liveness of seven, yet Fast introduces static stack accesses where Greedy and Basic record zero (Figure~\ref{fig:stack}). Fast allocates within basic blocks. Values that remain live across block boundaries can pass through stack slots, while Greedy can split live ranges and keep values in registers along selected paths \cite{llvm2025,olesen2011}. This gives a plausible explanation for why low peak liveness can coexist with stack traffic.
+
+The reversal in Figure~\ref{fig:native} shows why a shared event counter and a count of machine instructions answer different questions. The inline spiller records allocation activity, while the MIR measurement counts the accesses left in the generated instruction sequence. Spill placement, live-range splitting, and inserted copies can change that sequence \cite{braun2009,koes2009deconstructed}. Fewer recorded spill events therefore need not translate into fewer stores or faster code.
+
+Within each low-pressure workload, we selected the case with peak liveness of eight whose Fast-to-Greedy runtime ratio is closest to its group median. Figure~\ref{fig:cases} shows that their trial distributions behave differently. In Arithmetic, the Greedy and Fast medians are 8.91 and 8.67~\textmu{}s per call. In Branch, they are 5.69 and 14.54~\textmu{}s per call.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.94\linewidth]{figures/cases.pdf}
+  \caption{Runtime distributions (10 trials per binary). Markers denote medians.}
+  \label{fig:cases}
+  \Description{On common axes, the solid teal Greedy curve and dashed orange Fast curve overlap in Arithmetic and separate in Branch. Circles and squares mark the two medians.}
+\end{figure}
+
+Greedy records zero static spill-slot loads and stores in both cases. Fast records 29 stores and 29 loads in Arithmetic, and 35 stores and 41 loads in Branch. The two cases differ more in runtime response than in total static stack traffic. Accesses on frequently executed paths can contribute more to runtime \cite{appel2001spilling,braun2009}. The available counts do not identify which of the extra accesses ran inside the loop or how often they executed.
+
+\subsection{Allocation Effort and Runtime}
+
+In high-pressure Branch, Greedy spends a median of 2.2~ms in allocation and generates a 2,311-byte text section, compared with 0.1~ms and 3,043 bytes for Fast (Figure~\ref{fig:cost}). The time saved in allocation matters when code is compiled frequently or executed briefly. Smaller code or faster execution can justify extra allocation effort when a binary is reused \cite{poletto1999,koes2006progressive}. Our pass times quantify the difference in allocation effort. A full break-even calculation would require end-to-end compilation costs as well as the expected number of calls.
+
+The largest runtime ratio in Branch occurs at low pressure even though the largest median difference per call occurs at medium pressure (Figure~\ref{fig:runtime}). As Greedy's runtime rises, a similar absolute penalty accounts for a smaller fraction of its runtime. The ratio describes relative slowdown, while the difference gives the added time per call. Both matter when choosing an allocator for a workload.
+
+\subsection{Scope and Limitations}
+
+Matched allocator comparisons hold the input kernel fixed. Increasing accumulator count changes both liveness and computation, so trends across settings characterize these generated workloads. Static stack accesses describe an instruction sequence at one compilation stage. Their execution frequency depends on control flow and input data. The main experiment covers scalar x86-64 kernels under one LLVM release. Other architectures, register classes, and program structures can change these trade-offs.
+
+\section{Conclusion}
+
+As measured pressure rises, median static stack loads and stores increase for the three allocators with verified MIR counts. Basic and Greedy can rank differently by native spills and by static stores, so both measurements matter. Fast uses less allocation time than Greedy at every setting, while Greedy produces the smallest median text section in all six groups. Their runtime is close on Arithmetic. In Branch, Fast's largest relative slowdown occurs at low pressure and its largest median absolute gap occurs at medium pressure. Basic and PBQP add further runtime differences at high pressure. These results show why evaluation of register allocation should account for both pressure and workload structure. Future work could isolate control-flow effects and measure dynamically executed stack accesses.
+
+\section*{Artifacts and AI Use}
+
+The report uses run \nolinkurl{full_20261123T175725}. The CSVs, analysis script, and numerical summary with checksums allow the reported statistics and figures to be regenerated. The compilation export indexes original MIR and assembly paths by case and allocator. Inspecting individual instructions requires those original files. Repeating the runtime experiment also requires the benchmark harness from the experiment workspace.
+
+OpenAI Codex assisted with report writing, reference checks, data analysis, and figure preparation.
+
+\bibliographystyle{ACM-Reference-Format-Sequential}
+\bibliography{references}
+\end{document}

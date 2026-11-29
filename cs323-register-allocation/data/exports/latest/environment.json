@@ -1,0 +1,245 @@
+{
+  "timestamp_utc": "2026-11-23T09:57:25Z",
+  "os": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "system": "Linux",
+    "release": "6.18.58.1-microsoft-standard-WSL2",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "is_wsl": true,
+    "python": "3.14.4",
+    "python_executable": "/usr/bin/python3"
+  },
+  "cpu": {
+    "architecture": "x86_64",
+    "model": "Intel(R) Core(TM) Ultra 7 255HX",
+    "logical_cpus": 20
+  },
+  "tools": {
+    "clang": {
+      "name": "clang",
+      "path": "/usr/bin/clang",
+      "version_text": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin",
+      "version": "21.1.8",
+      "major": 21,
+      "available": true,
+      "assertions_enabled": false,
+      "probe_error": ""
+    },
+    "llc": {
+      "name": "llc",
+      "path": "/home/asus/llvm-build/bin/llc",
+      "version_text": "LLVM (http://llvm.org/):\n  LLVM version 21.1.8\n  Optimized build with assertions.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: arrowlake-s\n\n  Registered Targets:\n    x86    - 32-bit X86: Pentium-Pro and above\n    x86-64 - 64-bit X86: EM64T and AMD64",
+      "version": "21.1.8",
+      "major": 21,
+      "available": true,
+      "assertions_enabled": true,
+      "probe_error": ""
+    },
+    "llvm-size": {
+      "name": "llvm-size",
+      "path": "/usr/bin/llvm-size",
+      "version_text": "/usr/bin/llvm-size\nUbuntu LLVM version 21.1.8\n  Optimized build.",
+      "version": "21.1.8",
+      "major": 21,
+      "available": true,
+      "assertions_enabled": false,
+      "probe_error": ""
+    }
+  },
+  "target": {
+    "triple": "x86_64-pc-linux-gnu",
+    "cpu": "x86-64",
+    "features": "",
+    "pin_target": true
+  },
+  "optimization_flags": {
+    "clang_ir": "-O2",
+    "clang_extra_flags": [
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops"
+    ],
+    "llc": "-O=2",
+    "lto": "disabled"
+  },
+  "config_snapshot": {
+    "schema_version": 2,
+    "seed_base": 1,
+    "toolchain": {
+      "clang": null,
+      "llc": "/home/asus/llvm-build/bin/llc",
+      "llvm_size": null,
+      "size": null,
+      "extra_search_dirs": [],
+      "notes": "llc points at an asserts-enabled LLVM 21.1.8 build so that -stats counters are available. clang stays the system 21.1.8 (same major) because IR generation is unaffected by assertions."
+    },
+    "target": {
+      "triple": "x86_64-pc-linux-gnu",
+      "cpu": "x86-64",
+      "features": "",
+      "pin_target": true
+    },
+    "ir_generation": {
+      "clang_opt": "-O2",
+      "llvm_target_triple": "x86_64-pc-linux-gnu",
+      "extra_flags": [
+        "-fno-vectorize",
+        "-fno-slp-vectorize",
+        "-fno-unroll-loops"
+      ]
+    },
+    "codegen": {
+      "llc_opt": "2",
+      "filetype": "obj",
+      "llc_timing_trials": 5,
+      "measure_process_baseline": true,
+      "baseline_samples": 15
+    },
+    "matrix": {
+      "families": [
+        "arithmetic",
+        "branch"
+      ],
+      "levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "level_pressure": {
+        "low": 4,
+        "medium": 12,
+        "high": 24
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "allocators": [
+        "greedy",
+        "fast",
+        "basic",
+        "pbqp"
+      ],
+      "primary_allocators": [
+        "greedy",
+        "fast"
+      ],
+      "notes": "greedy/fast are the research question; basic/pbqp are included as reference points (both are VirtRegMap-based, so their spill counters are directly comparable to greedy)."
+    },
+    "runtime": {
+      "trials": 10,
+      "warmup_calls": 50,
+      "input_size": 4096,
+      "target_sample_ns": 80000000,
+      "max_calls": 200000,
+      "timeout_s": 300,
+      "report_spread": true
+    },
+    "smoke": {
+      "family": "arithmetic",
+      "levels": [
+        "low",
+        "high"
+      ],
+      "seed": 1,
+      "trials": 3,
+      "input_size": 512
+    }
+  },
+  "git_commit": "615f8644653939f081efb29138f8bce2d0d0c0f9",
+  "run_id": "full_20261123T175725",
+  "mode": "full",
+  "llc_caps": {
+    "path": "/home/asus/llvm-build/bin/llc",
+    "version": "LLVM (http://llvm.org/):\n  LLVM version 21.1.8\n  Optimized build with assertions.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: arrowlake-s\n\n  Registered Targets:\n    x86    - 32-bit X86: Pentium-Pro and above\n    x86-64 - 64-bit X86: EM64T and AMD64",
+    "regalloc_values": [
+      "greedy",
+      "fast"
+    ],
+    "regalloc_flag_style": "-regalloc=<name>",
+    "supports_stats_flag": true,
+    "stats_flag_name": "-stats",
+    "supports_save_stats": false,
+    "stop_before": {
+      "greedy": true,
+      "regalloc": false,
+      "regallocfast": true,
+      "virtregrewriter": true,
+      "prologepilog": true,
+      "machine-scheduler": true
+    },
+    "supports_time_passes": true,
+    "supports_filetype_obj": true,
+    "supports_print_mir": true,
+    "print_mir_pass": {
+      "greedy": "greedy",
+      "fast": "regallocfast",
+      "basic": "regallocbasic"
+    },
+    "stats_probe_output": "===-------------------------------------------------------------------------===\n                          ... Statistics Collected ...\n===-------------------------------------------------------------------------===\n\n  2 asm-printer       - Number of machine instrs printed\n  4 assembler         - Number of emitted assembler fragments - align\n  6 assembler         - Number of emitted assembler fragments - data\n 10 assembler         - Number of emitted assembler fragments - total\n768 assembler         - Number of emitted object file bytes\n  1 assembler         - Number of assembler layout and relaxation steps\n  4 assembler         - Number of evaluated fixups\n  1 dwarf-eh-prepare  - Number of functions with unwind\n  4 elf-object-writer - Total size of SHF_ALLOC text sections\n 64 elf-object-writer - Total size of ELF headers\n 24 elf-object-writer - Total size of relocation sections\n448 elf-object-writer - Total size of section headers table\n 77 elf-object-writer - Total size of SHT_STRTAB sections\n 96 elf-object-writer - Total size of SHT_SYMTAB sections\n 48 elf-object-writer - Total size of unwind sections\n  1 isel              - Number of blocks selected using DAG\n  3 isel              - Number of times dag isel has to try another path\n  1 isel              - Number of entry blocks encountered\n  3 machine-scheduler - Number of instructions in source order after pre-RA scheduling\n  3 machine-scheduler - Number of instructions scheduled by pre-RA scheduler\n 44 mcexpr            - Number of MCExpr evaluations\n  1 prologepilog      - Number of functions seen in PEI\n  2 regalloc          - Number of registers assigned\n  2 regalloc          - Number of identity moves eliminated after rewriting\n  1 shrink-wrap       - Number of functions\n  1 stackmaps         - Number of functions skipped\n  1 stackmaps         - Number of functions visited",
+    "notes": [
+      "--save-stats unavailable or produced no file (rc=1); tried _probe_stats.json and _probe_stats2.json",
+      "MIR obtained via -print-before/-print-after (stop-before returns IR on this build); passes={'greedy': 'greedy', 'fast': 'regallocfast', 'basic': 'regallocbasic'}"
+    ]
+  },
+  "llc_process_baseline": {
+    "available": true,
+    "median_ms": 14.2346,
+    "min_ms": 11.296,
+    "max_ms": 16.1089,
+    "samples": [
+      15.0126,
+      14.6346,
+      11.296,
+      16.1089,
+      14.9551,
+      14.2821,
+      14.6638,
+      14.2346,
+      12.6682,
+      12.407,
+      13.1662,
+      12.9937,
+      15.4063,
+      13.2989,
+      12.4729
+    ],
+    "command": "/home/asus/llvm-build/bin/llc -O=0 -filetype=obj <2-instruction .ll>",
+    "meaning": "fixed llc process start-up cost, independent of the input module",
+    "error": ""
+  },
+  "llvm_stats_capability": {
+    "supports_stats_flag": true,
+    "stats_flag_name": "-stats",
+    "supports_save_stats": false,
+    "probe_output_head": "===-------------------------------------------------------------------------===\n                          ... Statistics Collected ...\n===-------------------------------------------------------------------------===\n\n  2 asm-printer       - Number of machine instrs printed\n  4 assembler         - Number of emitted assembler fragments - align\n  6 assembler         - Number of emitted assembler fragments - data\n 10 assembler         - Number of emitted assembler fragments - total\n768 assembler         - Number of emitted object file bytes\n  1 assembler         - Number of assembler layout and relaxation steps\n  4 assembler         - Number of evaluated fixups\n  1 dwarf-eh-prepare  - Number of functions with unwind\n  4 elf-object-writer - Total size of SHF_ALLOC text sections\n 64 elf-object-wr",
+    "notes": [
+      "--save-stats unavailable or produced no file (rc=1); tried _probe_stats.json and _probe_stats2.json",
+      "MIR obtained via -print-before/-print-after (stop-before returns IR on this build); passes={'greedy': 'greedy', 'fast': 'regallocfast', 'basic': 'regallocbasic'}"
+    ],
+    "consequence": "LLVM counter columns stay empty; MIR stack-traffic columns carry the spill signal",
+    "remedy": "scripts/install_assert_llvm.sh"
+  },
+  "environment_refresh": {
+    "reason": "tools block refreshed after adding a parsed assertions_enabled flag; the experiment itself was NOT re-run",
+    "experiment_run_id": "full_20261123T175725"
+  }
+}
