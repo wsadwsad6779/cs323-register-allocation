@@ -6,9 +6,9 @@
 ```
 run.py                 统一入口：doctor / smoke / full / ablation / unit / validate
 config/experiment.json 矩阵、目标平台、消融配置、llc 路径
-contracts/schema.md    CSV 字段契约（类型/单位/缺失值）
+contracts/schema.md    CSV 字段契约（类型 / 单位 / 缺失值）
 docs/how_to_run.md     安装、命令、输出位置、排错
-docs/metrics_and_limitations.md        指标定义、来源、交叉验证、已知偏差
+docs/metrics_and_limitations.md  指标定义、来源、交叉验证、已知偏差
 src/                   生成器、工具链、编译流水线、MIR 压力分析、统计解析、benchmark
 tests/                 单元测试
 scripts/               断言版 LLVM 构建脚本、原始证据打包脚本

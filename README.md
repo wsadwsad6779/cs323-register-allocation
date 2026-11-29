@@ -130,14 +130,14 @@ uint64_t kernel(const uint64_t *input, size_t n);
 
 ### 5.3 分配 pass 耗时（`ra_pass_ms` 组中位数）
 
-| family | low | medium | high |
+| 分配器 | low | medium | high |
 |---|---|---|---|
 | greedy | 0.2 / 0.1 | 1.2 / 0.7 | 2.1 / 2.2 |
 | fast | 0.1 / 0.0 | 0.1 / 0.1 | 0.1 / 0.1 |
 | basic | 0.1 / 0.1 | 0.4 / 0.2 | 0.4 / 0.5 |
 | pbqp | 0.4 / 0.2 | 1.5 / 0.75 | 1.8 / 1.8 |
 
-（每格为 arithmetic / branch）。计时分辨率 0.1 ms；480 个构建中有 29 个组中位数
+（每格为 arithmetic / branch）。计时分辨率 0.1 ms；480 个构建中有 29 个构建中位数
 低于分辨率（fast 22、basic 7），这些读数只能表述为「处于或低于 0.1 ms」。
 
 ### 5.4 运行时间：fast / greedy 配对比值
